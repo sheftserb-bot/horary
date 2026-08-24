@@ -649,6 +649,18 @@ function signExit(n,d,horizon){
   return horizon;
 }
 function spd(n,dd){ return norm(bodyLon(n,dd+0.02)-bodyLon(n,dd-0.02)+180)-180; }
+/* сходящийся/расходящийся — по знаку производной sepTo, а не по шагу вперёд:
+   шаг в 0.02 суток Луна проходит за ~14′, поэтому при орбе меньше этого
+   тесный сходящийся аспект успевал перескочить точку перфекции и объявлялся
+   расходящимся (Луна 7°55′ Козерога — Марс 7°58′ Рака, орб 2′50″). */
+function isApplying(n1,n2,ang,dd){
+  const arms=(ang===0||ang===180)?[ang]:[ang,-ang];
+  let s=null;
+  for(const a of arms){ const v=sepTo(n1,n2,a,dd);
+    if(s===null||Math.abs(v)<Math.abs(s)) s=v; }
+  if(s===0) return true;
+  return s*(spd(n2,dd)-spd(n1,dd))<0;
+}
 /* станция (смена направления) в промежутке */
 function stationIn(n,d,t0){
   if(n==="Sun"||n==="Moon") return false;
@@ -1202,9 +1214,7 @@ function build(){
       const orb=Math.abs(sep-a);
       const max=outer?OUTER_ORB:(MOIETY[A.name]+MOIETY[B.name]);
       if(orb<=max){
-        const dt=0.02;
-        const sep2=Math.abs(norm(bodyLon(A.name,d+dt)-bodyLon(B.name,d+dt)+180)-180);
-        const applying=Math.abs(sep2-a)<orb;
+        const applying=isApplying(A.name,B.name,a,d);
         asp.push({a:A,b:B,nm,gl,orb,applying,max,outer,ang:a});
       }
     }
