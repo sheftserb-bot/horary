@@ -1,4 +1,4 @@
-const CACHE = "horary-v39";
+const CACHE = "horary-v40";
 const FILES = ["./", "./index.html", "./manifest.json", "./icon.svg"];
 
 self.addEventListener("install", e => {
